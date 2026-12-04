@@ -1,0 +1,13 @@
+# [ss1] Restart the SS1 driver automatically when the cable is plugged in after the driver started (see ss1_dds_guard.sh).
+[Unit]
+Description=SS1 DDS host-id guard (restart ss_camera after a late network link)
+After=ss_camera.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/ss1_dds_guard.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

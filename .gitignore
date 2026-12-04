@@ -1,0 +1,9 @@
+# build outputs
+web/frontend/node_modules/
+web/frontend/dist/
+web/backend/static/
+deploy/ss1_bundle.tgz
+# offline Python wheels for the S1 (download command in web/README.md)
+web/ss1/wheels-aarch64/
+__pycache__/
+*.pyc

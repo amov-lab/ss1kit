@@ -1,0 +1,24 @@
+# [ss1] FAST-LIVO2 web console on the SS1. Install: sudo install -m 644 ss1web.service /etc/systemd/system/ &&
+#       sudo systemctl daemon-reload && sudo systemctl enable --now ss1web.service      Remove: disable --now + delete file
+[Unit]
+Description=SS1 FAST-LIVO2 web console (http://<eth0>:8000/)
+Wants=network-online.target
+After=network-online.target ss_camera.service
+
+[Service]
+Type=simple
+User=amov
+Group=amov
+Environment=HOME=/home/amov
+WorkingDirectory=/home/amov/ss1web
+# listen on the wired interface only: wait (max 60 s) until eth0 has its IPv4 address
+ExecStartPre=/bin/bash -c 'for i in $(seq 60); do ip -4 addr show eth0 | grep -q "inet " && exit 0; sleep 1; done; exit 1'
+ExecStart=/home/amov/ss1web/run_ss1web.sh
+KillSignal=SIGINT
+# only stop the web server itself: a FAST-LIVO2 run started from the page keeps running (and saving its map)
+KillMode=process
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,3 @@
+# [ss1] lets the web console (user amov) restart the SS1 driver - this one command only, nothing else.
+# Install: sudo install -m 440 ss1web.sudoers /etc/sudoers.d/ss1web && sudo visudo -cf /etc/sudoers.d/ss1web
+amov ALL=(root) NOPASSWD: /usr/bin/systemctl restart ss_camera.service
