@@ -151,7 +151,7 @@ def start(opts: StartOpts):
             Path(f).unlink(missing_ok=True)
         ONBOARD_LOG.write_text('')
         pg = _state['pgids']
-        pg['fastlivo'] = _spawn(f"{ROS}; exec ros2 launch fast_livo mapping_ss1_onboard.launch.py "
+        pg['fastlivo'] = _spawn(f"{ROS}; {WS}/calib_sync.sh; exec ros2 launch fast_livo mapping_ss1_onboard.launch.py "
                                 f"save_map:={'true' if opts.save_map else 'false'} img_skip:={int(opts.img_skip)}", ONBOARD_LOG)
         relay = WS / 'install/fast_livo/share/fast_livo/scripts/ss1_viz_relay.py'
         pg['relay'] = _spawn(f'{ROS}; exec {VENV_PY} -u {relay} 10 80', RUNS / 'viz_relay.log')

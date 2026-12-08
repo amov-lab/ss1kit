@@ -140,19 +140,21 @@ if DO_CLOUD:
         height, width = r.u32(), r.u32()
         fields = {}
         for _ in range(r.u32()):
-            name = r.string(); off = r.u32(); r.u8(); r.u32(); fields[name] = off
+            name = r.string(); off = r.u32(); dt = r.u8(); r.u32(); fields[name] = (off, dt)
         r.u8(); step = r.u32(); r.u32()   # is_bigendian, point_step, row_step
         data = r.blob(); is_dense = r.u8()
         src = np.frombuffer(data, np.uint8).reshape(-1, step)[::CLOUD_STEP]
-        if all(fields.get(name) == off for name, off, _, _ in OUT_FIELDS):
-            out = np.ascontiguousarray(src[:, :24])   # fast path if the source already starts with x,y,z,intensity,timestamp (SS1 driver 2026-11-27: intensity@16, timestamp@24 -> not taken)
+        # intensity: uint32 (driver <= 26991e3) or float32 (>= b17c894): copied as 4 raw bytes, datatype kept from the source
+        int_dt = fields['intensity'][1]
+        if all(fields.get(name, (None,))[0] == off for name, off, _, _ in OUT_FIELDS):
+            out = np.ascontiguousarray(src[:, :24])   # fast path: source starts with x,y,z,intensity,timestamp (driver 47b1f82)
         else:
             out = np.empty(len(src), PACK)
             for name, _, _, t in OUT_FIELDS:
-                o = fields[name]; out[name] = src[:, o:o + np.dtype(t).itemsize].copy().view(t)[:, 0]
+                o = fields[name][0]; out[name] = src[:, o:o + np.dtype(t).itemsize].copy().view(t)[:, 0]
         w = Wr(); w.raw(hdr); w.u32(1); w.u32(len(out)); w.u32(len(OUT_FIELDS))
         for name, off, dt, _ in OUT_FIELDS:
-            w.string(name); w.u32(off); w.u8(dt); w.u32(1)
+            w.string(name); w.u32(off); w.u8(int_dt if name == 'intensity' else dt); w.u32(1)
         w.u8(0); w.u32(24); w.u32(24 * len(out)); w.blob(out.tobytes()); w.u8(is_dense)
         p_cloud.publish(w.bytes()); bump('cloud', t0)
 
