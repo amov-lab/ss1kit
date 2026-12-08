@@ -66,4 +66,7 @@ export SS1_HOST=192.168.166.10 SS1_USER=amov SS1_PASS=<密码>
 - 户外点数多的大场景 S1 算力跟不上（同一份数据电脑离线正常）；长走廊会沿走廊漂移；没有回环。
 - 点云很密的近距离场景，S1 上单帧处理约 80–90 ms，接近 100 ms 的帧间隔，会持续落后约 1 s（页面上“雷达/IMU 不同步”计数增长）。
 - FAST-LIVO2 会保留视觉地图引用的历史图像，连续运行内存每分钟增长约 0.2–0.5 GB（16 GB 设备约 25–75 分钟耗尽），长时间运行注意。
-- 许可证：FAST-LIVO2 为 GPL-2.0；`web/` 基于 RVIZ-RQT-VISUAL（BSD-3）。
+
+## 许可证
+
+本仓库为 MIT（见 [LICENSE](LICENSE)），以下部分除外：`web/` 基于 RVIZ-RQT-VISUAL，保留其 BSD-3-Clause（`web/LICENSE.RVIZ-RQT-VISUAL`）；`fastlivo2/` 子模块为 GPL-2.0。
