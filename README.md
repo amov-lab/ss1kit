@@ -17,7 +17,7 @@ git clone --recursive <ss1_kit 地址>          # 已经 clone 过：git submodu
 | `deploy/` | 一键部署：`make_bundle.sh` 打包、`ss1_deploy.py check / install / test`、`ss1_calib_gen.py`（按设备写标定）、`wait-net.conf`（驱动等网络就绪） | 电脑 |
 | `pc/` | 电脑端：`env.sh` + `fastdds_ss1.xml`（发现 S1）、离线回放 `pc_offline.sh` + `bag_calib.py`、从电脑控制 S1 录包、Odin1 工具、录包查看、网页本机测试 | 电脑 |
 | `analysis/` | 录包检查、闭合误差、地图质量、多台设备对比、SS1/Odin1 对比、3DGS 源数据对比、时间偏移、退化分析 | 电脑 |
-| `docs/` | [命令行运行](docs/cmdline.md) | — |
+| `docs/` | [命令行运行](docs/cmdline.md)、[部署后新增的文件](docs/deployed_files.md) | — |
 
 ## 常用流程
 
