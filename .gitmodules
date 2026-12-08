@@ -1,3 +1,3 @@
 [submodule "fastlivo2"]
 	path = fastlivo2
-	url = /home/eason/SpaceSense1/repos/fastlivo2_ros2
+	url = ../fastlivo2ros2.git
