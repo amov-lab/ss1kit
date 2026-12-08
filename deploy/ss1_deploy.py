@@ -13,7 +13,9 @@ float32 intensity), fast_livo is rebuilt on the device during install. Lidar->IM
 """
 import sys, os, time, re, paramiko
 
-HOST, USER, PW = '192.168.166.10', 'amov', 'amov'
+# device address and login: defaults are the SS1 factory values; override with SS1_HOST / SS1_USER / SS1_PASS
+HOST, USER, PW = (os.environ.get('SS1_HOST', '192.168.166.10'), os.environ.get('SS1_USER', 'amov'),
+                  os.environ.get('SS1_PASS', 'amov'))
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'check'
 NS = '/ss1/camera1'

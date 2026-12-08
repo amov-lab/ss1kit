@@ -51,7 +51,19 @@ S1 上装的版本：`deploy/make_bundle.sh` 打印打包时的 fastlivo2 提交
 
 见 [s1/README_SS1.md](s1/README_SS1.md)（部署时也会放到 S1 的 `~/README_SS1.md`）。路径固定：`~/livo_ws`（CMake 写死）、`~/ss1_record_bag.py`、`~/ss1web/`。
 
+## 设备地址和账号
+
+电脑端脚本默认连接 SS1 出厂设置：`192.168.166.10`，账号 `amov` / `amov`。设备改过地址或密码时，用环境变量覆盖：
+
+```bash
+export SS1_HOST=192.168.166.10 SS1_USER=amov SS1_PASS=<密码>
+```
+
+`deploy/`、`web/ss1/`、`pc/*record*` 都读取这三个变量（安装系统服务时 `SS1_PASS` 也用作 sudo 密码）。
+`pc/fastdds_ss1.xml` 里写的电脑有线网卡地址 192.168.166.124，换电脑时改成本机地址。
+
 ## 已知限制
 - 户外点数多的大场景 S1 算力跟不上（同一份数据电脑离线正常）；长走廊会沿走廊漂移；没有回环。
-- 脚本里写的是默认 IP 192.168.166.10 和账号 amov/amov。
+- 点云很密的近距离场景，S1 上单帧处理约 80–90 ms，接近 100 ms 的帧间隔，会持续落后约 1 s（页面上“雷达/IMU 不同步”计数增长）。
+- FAST-LIVO2 会保留视觉地图引用的历史图像，连续运行内存每分钟增长约 0.2–0.5 GB（16 GB 设备约 25–75 分钟耗尽），长时间运行注意。
 - 许可证：FAST-LIVO2 为 GPL-2.0；`web/` 基于 RVIZ-RQT-VISUAL（BSD-3）。

@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 NAME=${1:-ss1_$(date +%m%d_%H%M%S)}; MAXDUR=${2:-600}; IMG_EVERY=${3:-1}; ALGO=${4:-0}; ALL=${5:-0}; PIN=''; [ "$ALL" = 1 ] && PIN='nice -n 10'
 mkdir -p "$HOME/livo_ws/bags"
 python3 - <<PY
-import os, paramiko;c=paramiko.SSHClient();c.set_missing_host_key_policy(paramiko.AutoAddPolicy());c.connect('192.168.166.10',username='amov',password='amov',look_for_keys=False,allow_agent=False,timeout=10)
+import os, paramiko;c=paramiko.SSHClient();c.set_missing_host_key_policy(paramiko.AutoAddPolicy());c.connect(os.environ.get('SS1_HOST', '192.168.166.10'),username=os.environ.get('SS1_USER', 'amov'),password=os.environ.get('SS1_PASS', 'amov'),look_for_keys=False,allow_agent=False,timeout=10)
 c.open_sftp().put(os.environ['SS1_RECORDER'],'/home/amov/ss1_record_bag.py')
 c.exec_command('rm -f /home/amov/bags/${NAME}.stop; mkdir -p /home/amov/bags; source /opt/ros/humble/setup.bash; source /home/amov/spacesense_ros_driver/install/setup.bash; cd /home/amov; setsid nohup $PIN ~/.venvs/spirecv/bin/python -u ss1_record_bag.py $MAXDUR /home/amov/bags/${NAME} 90 $IMG_EVERY $ALGO $ALL > /home/amov/bags/${NAME}.log 2>&1 < /dev/null &')
 PY

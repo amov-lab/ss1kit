@@ -5,7 +5,7 @@
 # Result on the S1: ~/ss1web/{backend, pylib, run_ss1web.sh}; old ~/ss1web moved to ~/ss1web.bak_<time>.
 # usage: ss1/install_s1.sh [host=192.168.166.10]
 set -e
-R=$(cd "$(dirname "$0")/.." && pwd); HOST=${1:-192.168.166.10}; W=${WHEELS:-$R/ss1/wheels-aarch64}
+R=$(cd "$(dirname "$0")/.." && pwd); HOST=${1:-${SS1_HOST:-192.168.166.10}}; W=${WHEELS:-$R/ss1/wheels-aarch64}
 [ -f "$R/frontend/dist/index.html" ] || { echo "build the frontend first (cd frontend && npm run build)"; exit 1; }
 ls $W/*.whl >/dev/null 2>&1 || { echo "no wheels in $W"; exit 1; }
 T=$(mktemp -d); mkdir -p $T/ss1web/backend $T/ss1web/wheels
@@ -13,9 +13,9 @@ cp -r $R/backend/app $R/backend/ss1 $T/ss1web/backend/; cp -r $R/frontend/dist $
 cp $R/ss1/run_ss1web.sh $T/ss1web/; cp $W/*.whl $T/ss1web/wheels/; find $T -name __pycache__ -prune -exec rm -rf {} +
 tar czf $T/ss1web.tgz -C $T ss1web
 python3 - "$HOST" "$T/ss1web.tgz" <<'PY'
-import paramiko, sys, time
+import os, paramiko, sys, time
 c = paramiko.SSHClient(); c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-c.connect(sys.argv[1], username='amov', password='amov', look_for_keys=False, allow_agent=False, timeout=8)
+c.connect(sys.argv[1], username=os.environ.get('SS1_USER', 'amov'), password=os.environ.get('SS1_PASS', 'amov'), look_for_keys=False, allow_agent=False, timeout=8)
 run = lambda cmd, t=300: (lambda r: r[1].read().decode() + r[2].read().decode())(c.exec_command(cmd, timeout=t))
 c.open_sftp().put(sys.argv[2], '/tmp/ss1web.tgz')
 run("kill -INT $(pgrep -f '[u]vicorn app.main:app') 2>/dev/null; sleep 2; true")

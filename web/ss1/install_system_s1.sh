@@ -7,17 +7,17 @@
 # undo:  sudo systemctl disable --now ss1web ss1-dds-guard; sudo rm /etc/systemd/system/{ss1web,ss1-dds-guard}.service \
 #        /etc/sudoers.d/ss1web /usr/local/sbin/ss1_dds_guard.sh; sudo rm -r /usr/local/lib/ss1; sudo systemctl daemon-reload
 set -e
-D=$(cd "$(dirname "$0")" && pwd); HOST=${1:-192.168.166.10}
+D=$(cd "$(dirname "$0")" && pwd); HOST=${1:-${SS1_HOST:-192.168.166.10}}
 python3 - "$HOST" "$D" <<'PY'
-import paramiko, sys, time
+import os, paramiko, sys, time
 host, d = sys.argv[1], sys.argv[2]
 c = paramiko.SSHClient(); c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-c.connect(host, username='amov', password='amov', look_for_keys=False, allow_agent=False, timeout=8)
-run = lambda cmd, t=120: (lambda r: (r[1].read().decode() + r[2].read().decode()).replace('[sudo] password for amov: ', ''))(c.exec_command(cmd, timeout=t))
+c.connect(host, username=os.environ.get('SS1_USER', 'amov'), password=os.environ.get('SS1_PASS', 'amov'), look_for_keys=False, allow_agent=False, timeout=8)
+run = lambda cmd, t=120: (lambda r: (r[1].read().decode() + r[2].read().decode()).replace(f"[sudo] password for {os.environ.get('SS1_USER', 'amov')}: ", ''))(c.exec_command(cmd, timeout=t))
 s = c.open_sftp()
 for f in ('ss1web.service', 'ss1-dds-guard.service', 'ss1_dds_guard.sh', 'ss1_hostid_check.sh', 'ss1web.sudoers'):
     s.put(f'{d}/{f}', f'/tmp/{f}')
-S = 'echo amov | sudo -S'
+S = f"echo {os.environ.get('SS1_PASS', 'amov')} | sudo -S"
 print(run(f"""set -e
 {S} visudo -cf /tmp/ss1web.sudoers && {S} install -o root -g root -m 440 /tmp/ss1web.sudoers /etc/sudoers.d/ss1web
 {S} install -o root -g root -m 755 /tmp/ss1_dds_guard.sh /usr/local/sbin/ss1_dds_guard.sh

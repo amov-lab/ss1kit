@@ -9,7 +9,7 @@ WS=$HOME/livo_ws; OUT=$WS/bags/$NAME; mkdir -p "$OUT"
 set +u; source /opt/ros/humble/setup.bash; set -u; unset FASTRTPS_DEFAULT_PROFILES_FILE
 [ "$(timeout 5 ros2 topic list 2>/dev/null | grep -c '^/odin1/cloud_raw$' || true)" = 1 ] || { echo "Odin1 driver not running"; exit 1; }
 python3 - <<PY
-import os, paramiko;c=paramiko.SSHClient();c.set_missing_host_key_policy(paramiko.AutoAddPolicy());c.connect('192.168.166.10',username='amov',password='amov',look_for_keys=False,allow_agent=False,timeout=10)
+import os, paramiko;c=paramiko.SSHClient();c.set_missing_host_key_policy(paramiko.AutoAddPolicy());c.connect(os.environ.get('SS1_HOST', '192.168.166.10'),username=os.environ.get('SS1_USER', 'amov'),password=os.environ.get('SS1_PASS', 'amov'),look_for_keys=False,allow_agent=False,timeout=10)
 c.open_sftp().put(os.environ['SS1_RECORDER'],'/home/amov/ss1_record_bag.py')
 c.exec_command('rm -f /home/amov/bags/${NAME}_ss1.stop; mkdir -p /home/amov/bags; source /opt/ros/humble/setup.bash; cd /home/amov; setsid nohup ~/.venvs/spirecv/bin/python -u ss1_record_bag.py $MAXDUR /home/amov/bags/${NAME}_ss1 90 > /home/amov/bags/${NAME}_ss1.log 2>&1 < /dev/null &')
 PY
